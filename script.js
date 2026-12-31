@@ -187,19 +187,31 @@ async function askJarvis(question) {
 function speak(text) {
   if (!("speechSynthesis" in window)) {
     isProcessing = false;
-    status.textContent = "VOICE OUTPUT NOT SUPPORTED";
+    status.textContent = "VOICE NOT SUPPORTED";
     return;
   }
 
-  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
 
-  const voice = new SpeechSynthesisUtterance(text);
+  utterance.lang = "ar";
+  utterance.rate = 0.95;
+  utterance.pitch = 0.9;
+  utterance.volume = 1;
 
-  voice.lang = "ar-MA";
-  voice.rate = 0.95;
-  voice.pitch = 1;
+  const voices = speechSynthesis.getVoices();
+  const arabicVoice = voices.find(v =>
+    v.lang.toLowerCase().startsWith("ar")
+  );
 
-  voice.onend = () => {
+  if (arabicVoice) {
+    utterance.voice = arabicVoice;
+  }
+
+  utterance.onstart = () => {
+    status.textContent = "JARVIS SPEAKING...";
+  };
+
+  utterance.onend = () => {
     isProcessing = false;
 
     if (listenMode) {
@@ -210,81 +222,22 @@ function speak(text) {
     }
   };
 
-  voice.onerror = () => {
+  utterance.onerror = (event) => {
+    console.log("SPEECH ERROR:", event.error);
     isProcessing = false;
+    status.textContent = "VOICE ERROR: " + event.error;
 
     if (listenMode) {
-      setTimeout(startListening, 700);
+      setTimeout(startListening, 1000);
     }
   };
 
-  speechSynthesis.speak(voice);
+  speechSynthesis.cancel();
+
+  setTimeout(() => {
+    speechSynthesis.speak(utterance);
+  }, 200);
 }
-
-// VOICE INPUT
-function startListening() {
-  if (!listenMode || isProcessing) return;
-
-  const Speech =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!Speech) {
-    status.textContent = "VOICE NOT SUPPORTED";
-    listenMode = false;
-    return;
-  }
-
-  recognition = new Speech();
-
-  recognition.lang = "ar-MA";
-  recognition.continuous = false;
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-
-  recognition.onstart = () => {
-    status.textContent = "🎤 كنسمع ليك...";
-  };
-
-  recognition.onresult = async (event) => {
-    const question =
-      event.results[0][0].transcript.trim();
-
-    if (!question) return;
-
-    isProcessing = true;
-
-    status.textContent = "سمعتك: " + question;
-
-    await askJarvis(question);
-  };
-
-  recognition.onerror = (event) => {
-    console.log("VOICE ERROR:", event.error);
-
-    if (
-      event.error === "not-allowed" ||
-      event.error === "service-not-allowed"
-    ) {
-      listenMode = false;
-      mic.textContent = "🎤 تشغيل JARVIS";
-      status.textContent = "MICROPHONE PERMISSION DENIED";
-    }
-  };
-
-  recognition.onend = () => {
-    if (listenMode && !isProcessing) {
-      setTimeout(startListening, 700);
-    }
-  };
-
-  try {
-    recognition.start();
-  } catch (error) {
-    console.error(error);
-  }
-}
-
 // MIC BUTTON
 mic.addEventListener("click", () => {
   if (listenMode) {
