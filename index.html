@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JARVIS AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="jarvis">
+    <div class="top">
+      <span class="status-dot"></span>
+      J.A.R.V.I.S
+      <small>PERSONAL AI SYSTEM</small>
+    </div>
+
+    <div class="eyes">
+      <div class="eye"><div class="pupil"></div></div>
+      <div class="eye"><div class="pupil"></div></div>
+    </div>
+
+    <div class="mouth"></div>
+    <div class="status" id="status">SYSTEM ONLINE</div>
+
+    <div class="controls">
+      <button id="cameraBtn">📷 تشغيل الكاميرا</button>
+      <button id="mic">🎙 هضر معايا</button>
+    </div>
+
+    <video id="camera" autoplay muted playsinline></video>
+    <p class="hint">YOUR PERSONAL ASSISTANT</p>
+  </main>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
