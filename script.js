@@ -94,31 +94,68 @@ function stopCamera() {
 cameraBtn.addEventListener("click", () => {
   if (running) stopCamera();
   else startCamera();
-});
+// JARVIS VOICE SYSTEM
+const mic = document.getElementById("mic");
 
-// الصوت: نسخة تجريبية
-document.getElementById("mic").addEventListener("click", () => {
+mic.addEventListener("click", () => {
   const Speech = window.SpeechRecognition ||
                  window.webkitSpeechRecognition;
 
   if (!Speech) {
-    status.textContent = "SPEECH NOT SUPPORTED";
+    status.textContent = "VOICE NOT SUPPORTED";
+    alert("Chrome ما كيدعمش التعرف على الصوت هنا.");
     return;
   }
 
   const recognition = new Speech();
-  recognition.lang = "ar-MA";
 
-  recognition.onstart = () => status.textContent = "LISTENING...";
-  recognition.onresult = event => {
-    const words = event.results[0][0].transcript;
-    status.textContent = "سمعتك: " + words;
+  recognition.lang = "ar";
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
 
-    const voice = new SpeechSynthesisUtterance("سمعتك، قلت: " + words);
-    voice.lang = "ar";
-    speechSynthesis.speak(voice);
+  recognition.onstart = () => {
+    status.textContent = "🎤 كنسمع ليك...";
   };
 
-  recognition.onerror = () => status.textContent = "TRY AGAIN";
-  recognition.start();
+  recognition.onresult = (event) => {
+    let words = "";
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      words += event.results[i][0].transcript;
+    }
+
+    status.textContent = "سمعتك: " + words;
+
+    if (event.results[event.results.length - 1].isFinal) {
+      const voice = new SpeechSynthesisUtterance(
+        "سمعتك، قلت: " + words
+      );
+
+      voice.lang = "ar";
+      voice.rate = 0.9;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(voice);
+    }
+  };
+
+  recognition.onerror = (event) => {
+    status.textContent = "VOICE ERROR: " + event.error;
+    console.log("Voice error:", event.error);
+  };
+
+  recognition.onend = () => {
+    console.log("Voice recognition ended");
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    status.textContent = "VOICE ERROR: " + error.message;
+  }
 });
+
+});
+
+// الصوت: نسخة تجريبية
+
